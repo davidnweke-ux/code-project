@@ -1,0 +1,92 @@
+from turtle import *
+import math
+import time
+import random
+
+bgcolor("black")
+title("Radar scan")
+tracer(0)
+
+grid = Turtle()
+grid.hideturtle()
+grid.color("#003300")
+grid.pensize(1)
+
+scan = Turtle()
+scan.hideturtle()
+scan.color("#00ff00")
+scan.pensize(2)
+
+blip = Turtle()
+blip.hideturtle()
+blip.color("#ff0000")
+
+def draw_grid():
+    grid.penup()
+    for radius in [50, 100, 150, 200]:
+        grid.goto(0, -radius)
+        grid.pendown()
+        grid.circle(radius)
+        grid.penup()
+    grid.goto(-200, 0)
+    grid.pendown()
+    grid.goto(200, 0)   
+    grid.penup()
+    grid.goto(0, -200)
+    grid.pendown()
+    grid.goto(0, 200)   
+    grid.penup()
+
+draw_grid()
+
+targets = []
+for _ in range(10):
+    angle = random.uniform(0, 360)
+    distance = random.uniform(20, 200)
+    rad_angle = math.radians(angle)
+    x = distance * math.cos(rad_angle)
+    y = distance * math.sin(rad_angle)
+    targets.append({
+        "x": x,
+        "y": y,
+        "fade": 0
+    })
+
+scan_angle = 0
+
+def animate_radar():
+    global scan_angle
+
+    scan.clear()
+    blip.clear()
+
+    scan.penup()
+    scan.goto(0, 0)
+    scan.setheading(scan_angle)
+    scan.pendown()
+    scan.forward(200)
+
+    for target in targets:
+        target_angle = math.degrees(math.atan2(target["y"], target["x"]))
+        angle_diff = (scan_angle - target_angle + 360) % 360
+        
+        if abs(angle_diff) < 5:
+            target['fade'] = 1.0
+
+        if target['fade'] > 0:
+            target['fade'] -= 0.01
+            if target['fade'] > 0:
+                blip.penup()
+                blip.goto(target["x"], target["y"])
+                size = 10 * target['fade'] 
+                blip.dot(size)
+
+    scan_angle += 2  # Changed for smooth increment
+    if scan_angle >= 360:
+        scan_angle -= 360
+
+    update()
+    ontimer(animate_radar, 30)
+
+animate_radar()
+mainloop()
